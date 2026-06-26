@@ -1,5 +1,4 @@
 package com.example.examenu1
-
 /**
  * Project: ExamenU1
  * From: com.example.examenu1
@@ -12,102 +11,92 @@ var RegistrarParticipantes = mutableListOf<String>()
 var participantesRegistrados = mutableListOf<String>()
 var puntosRegistrados = mutableListOf<Int>()
 
-fun main() {
-    var menuSeleccionado: Int?
-
-    while (true) {
-        mostrarMenu()
-        println("Seleccione una Opción:")
-
-        // Se usa toIntOrNull() para evitar que el programa truene si no se ingresa un número
-        menuSeleccionado = readln().toIntOrNull()
-
-        if (menuSeleccionado == null) {
-            println("Por favor, ingrese un número válido.\n")
-            continue
-        }
-
-        when (menuSeleccionado) {
-            1 -> {
-                while (true) {
+fun main(){
+    var menuSeleccionado : Int
+    while (true){
+        while (true){
+            mostrarMenu()
+            println("Seleccione una Opción")
+            menuSeleccionado = readln().toInt()
+            when(menuSeleccionado){
+                1 -> {
                     println("Registrar Nombre: ")
                     val registrarNombre = readln().trim()
-
-                    if (registrarNombre.isBlank()) {
-                        println("Coloca un nombre válido.")
+                    if (registrarNombre.isBlank()){ println("Coloca un nombre")
                         continue
-                    } else if (registrarNombre in RegistrarParticipantes) {
-                        println("Nombre ya existente.")
+                    }else if (registrarNombre in RegistrarParticipantes){
+                        println("Nombre ya existente")
                         continue
                     }
-
                     RegistrarParticipantes.add(registrarNombre)
-                    println("¿Registrar otro Participante? [S/n]")
-                    val salirAlMenu = readln().uppercase().trim()
-
-                    if (salirAlMenu == "N") {
+                    println("Registrar otro Participante: ")
+                    println("[S/n]")
+                    val salirAlMenu : String = readln().uppercase()
+                    if (salirAlMenu == "S"){
+                        continue
+                    } else if (salirAlMenu == "N"){
                         break
+                    }else println("Seleccione una opción")
+                }
+                2 -> {
+                    while (true) {
+                        println("Registra tus puntos:")
+                        println("Nombre del Participante Registrado: ")
+                        val participanteRegistrado = readln().trim()
+                        if (participanteRegistrado.isBlank()) {
+                            println("No existe o no esta registrado")
+                        } else if (participanteRegistrado in RegistrarParticipantes) {
+                            println("Ingrese Puntos: ")
+                            val registrarPuntos = readln().toInt()
+                            if (registrarPuntos >= 1) {
+                                participantesRegistrados.add(participanteRegistrado)
+                                puntosRegistrados.add(registrarPuntos)
+                                println("Registrado con Exito")
+                            } else {
+                                println("Puntos Novalidos")
+                            }
+                        } else {
+                            println("No existe o no esta registrado")
+                        }
+
+                        println("Registrar puntos a otro participante? ")
+                        println("[S/n]")
+                        val salirAlMenuPuntos: String = readln().uppercase()
+                        if (salirAlMenuPuntos == "S") {
+                            continue
+                        } else if (salirAlMenuPuntos == "N") {
+                            break
+                        } else println("Seleccione una opción")
                     }
                 }
-            }
-            2 -> {
-                while (true) {
-                    println("Registra tus puntos:")
-                    println("Nombre del Participante Registrado: ")
-                    val participanteRegistrado = readln().trim()
-
-                    if (participanteRegistrado.isBlank() || participanteRegistrado !in RegistrarParticipantes) {
-                        println("No existe o no está registrado.")
-                        println("¿Intentar de nuevo? [S/n]")
-                        if (readln().uppercase().trim() == "N") break else continue
+                3 -> {
+                    println("Nombre del participante a consultar: ")
+                    val nombreConsulta = readln().trim()
+                    if (nombreConsulta !in RegistrarParticipantes){
+                        println("Participante no encontrado")
+                        continue
                     }
-
-                    println("Ingrese Puntos: ")
-                    val registrarPuntos = readln().toIntOrNull()
-
-                    if (registrarPuntos != null && registrarPuntos >= 1) {
-                        participantesRegistrados.add(participanteRegistrado)
-                        puntosRegistrados.add(registrarPuntos)
-                        println("Registrado con Éxito.")
-                    } else {
-                        println("Puntos No válidos (debe ser un número mayor o igual a 1).")
-                    }
-
-                    println("¿Registrar puntos a otro participante? [S/n]")
-                    val salirAlMenuPuntos = readln().uppercase().trim()
-                    if (salirAlMenuPuntos == "N") {
-                        break
-                    }
+                    val totalPuntosParticipante = sumarPuntosDe(nombreConsulta)
+                    println("Nombre: $nombreConsulta")
+                    println("Total de puntos: $totalPuntosParticipante")
+                    println("Categoria: ${obtenerCategoria(totalPuntosParticipante)}")
                 }
-            }
-            3 -> {
-                println("Nombre del participante a consultar: ")
-                val nombreConsulta = readln().trim()
-                if (nombreConsulta !in RegistrarParticipantes) {
-                    println("Participante no encontrado.")
-                    continue
+                4 -> mostrarEstadisticasTorneo()
+                5 -> {
+                    println("Finalizando programa...")
+                    return
                 }
-                val totalPuntosParticipante = sumarPuntosDe(nombreConsulta)
-                println("\nNombre: $nombreConsulta")
-                println("Total de puntos: $totalPuntosParticipante")
-                println("Categoría: ${obtenerCategoria(totalPuntosParticipante)}\n")
+                else -> println("Opción no válida")
             }
-            4 -> {
-                mostrarEstadisticasTorneo()
-            }
-            5 -> {
-                println("Finalizando programa...")
-                return
-            }
-            else -> println("Opción no válida.")
         }
     }
 }
 
+
 fun sumarPuntosDe(nombre: String): Int {
     var suma = 0
-    for (i in 0 until participantesRegistrados.size) {
-        if (participantesRegistrados[i] == nombre) {
+    for (i in participantesRegistrados.indices){
+        if (participantesRegistrados[i] == nombre){
             suma += puntosRegistrados[i]
         }
     }
@@ -125,7 +114,7 @@ fun obtenerCategoria(puntos: Int): String {
 
 fun mostrarEstadisticasTorneo() {
     if (RegistrarParticipantes.isEmpty()) {
-        println("No hay participantes registrados todavía.\n")
+        println("No hay participantes registrados todavía")
         return
     }
 
@@ -147,7 +136,7 @@ fun calcularTotalPuntosTorneo(): Int {
 }
 
 fun mostrarResumenGeneral(totalPuntosTorneo: Int, promedioTorneo: Double) {
-    println("\n===== Estadísticas del Torneo =====")
+    println("===== Estadísticas del Torneo =====")
     println("Cantidad de participantes: ${RegistrarParticipantes.size}")
     println("Total de puntos acumulados: $totalPuntosTorneo")
     println("Promedio de puntos por participante: $promedioTorneo")
@@ -191,7 +180,7 @@ fun mostrarConteoPorCategoria() {
         }
     }
 
-    println("--- Participantes por categoría ---")
+    println("--- Participantes por categoria ---")
     println("Leyenda: $leyendas")
     println("Experto: $expertos")
     println("Competidor: $competidores")
@@ -200,19 +189,15 @@ fun mostrarConteoPorCategoria() {
 
 fun mostrarSobrePromedio(promedioTorneo: Double) {
     println("--- Participantes sobre el promedio ($promedioTorneo) ---")
-    var nadieSobrePromedio = true
     for (nombre in RegistrarParticipantes) {
         val totalDeEste = sumarPuntosDe(nombre)
         if (totalDeEste > promedioTorneo) {
             println("$nombre: $totalDeEste puntos")
-            nadieSobrePromedio = false
         }
     }
-    if (nadieSobrePromedio) println("Ninguno")
-    println("===================================\n")
 }
 
-fun mostrarMenu() {
+fun mostrarMenu(){
     println("""
         1. Registrar Participante
         2. Registrar puntos
